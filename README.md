@@ -109,3 +109,8 @@ secrets manager, scoped GitHub Actions Secrets (app release credentials), Netlif
 server environment and `platform-gitops` application dotenv secrets. Source ZIPs'
 `.git`, generated builds, backups and corpus uploads were deliberately excluded.
 See [`docs/PRODUCTION_DEPLOYMENT.md`](docs/PRODUCTION_DEPLOYMENT.md).
+
+
+## Centralized CI and container registry publishing
+
+No DigitalOcean or GitHub App secrets are configured in this repository. Every PR/push to `dev`/`main` runs real Django and React Router checks; `platform-gitops` centrally validates successful CI and publishes immutable backend images using its own credentials. Production releases remain manual. See [docs/CENTRAL_PUBLISHING.md](docs/CENTRAL_PUBLISHING.md).

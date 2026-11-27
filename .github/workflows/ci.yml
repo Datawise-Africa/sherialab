@@ -1,5 +1,7 @@
 name: SheriaLab CI
 
+# Both backend and frontend MUST pass on every integration/release commit.
+# No path-based skipped jobs: a green required check must be real evidence.
 on:
   pull_request:
     branches: [dev, main]
@@ -9,61 +11,46 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: sherialab-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    outputs:
-      backend: ${{ steps.filter.outputs.backend }}
-      frontend: ${{ steps.filter.outputs.frontend }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
-        id: filter
-        with:
-          filters: |
-            backend:
-              - 'backend/**'
-              - 'compose.yaml'
-              - 'scripts/**'
-              - '.github/workflows/ci.yml'
-            frontend:
-              - 'frontend/**'
-              - 'scripts/**'
-              - '.github/workflows/ci.yml'
-
   backend:
-    needs: changes
-    if: needs.changes.outputs.backend == 'true' || github.event_name == 'workflow_dispatch'
+    name: backend
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
-      - name: Check Python syntax and monorepo invariants
+      - name: Check repository invariants and Python syntax
         run: |
+          set -euo pipefail
           python3 -m compileall -q backend
           python3 scripts/validate-monorepo.py
-      - name: Prepare ephemeral test credentials
-        run: |
-          backend/docker/setup-local.sh
-      - name: Build Django test container (CPU-only PyTorch)
+          python3 -m unittest discover -s tests -v
+      - name: Generate disposable local-only test configuration
+        run: backend/docker/setup-local.sh
+      - name: Validate Compose
+        run: docker compose --env-file backend/.env.docker config --quiet
+      - name: Build isolated Django test image
         run: docker compose --env-file backend/.env.docker --profile test build tests
-      - name: Run Django test suite with PostgreSQL and Redis
+      - name: Run Django tests using disposable PostgreSQL and Redis
         run: docker compose --env-file backend/.env.docker --profile test run --rm -T tests
-      - name: Stop local services without destroying volumes
+      - name: Diagnostic logs on failure
+        if: failure()
+        run: docker compose --env-file backend/.env.docker --profile test logs --tail=120 db redis || true
+      - name: Clean up disposable CI services and volumes
         if: always()
-        run: docker compose --env-file backend/.env.docker --profile test stop || true
+        run: |
+          if [ -f backend/.env.docker ]; then
+            docker compose --env-file backend/.env.docker --profile test down -v --remove-orphans || true
+          fi
 
   frontend:
-    needs: changes
-    if: needs.changes.outputs.frontend == 'true' || github.event_name == 'workflow_dispatch'
+    name: frontend
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: frontend
@@ -72,19 +59,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: frontend/.nvmrc
-      - name: Enable pnpm 9
+      - name: Enable locked pnpm version
         run: |
           corepack enable
           corepack prepare pnpm@9.0.0 --activate
-      - name: Install locked dependencies
+      - name: Install dependencies from lockfile
         run: pnpm install --frozen-lockfile
-      - name: Typecheck
+      - name: Check TypeScript
         run: pnpm typecheck
       - name: Lint
         run: pnpm lint
-      - name: Tests
+      - name: Run unit tests
         run: pnpm test:run
-      - name: Production SSR build
+      - name: Build production Netlify SSR output
         env:
           VITE_API_BASE_URL: https://api.sherialab.com/api
           VITE_SITE_URL: https://sherialab.com
@@ -95,15 +82,16 @@ jobs:
   required-checks:
     name: Required checks
     runs-on: ubuntu-latest
-    needs: [changes, backend, frontend]
+    needs: [backend, frontend]
     if: always()
     steps:
-      - name: Require success of all relevant component checks
+      - name: Enforce actual successful backend AND frontend execution
         env:
-          CHANGES: ${{ needs.changes.result }}
-          BACKEND: ${{ needs.backend.result }}
-          FRONTEND: ${{ needs.frontend.result }}
+          BACKEND_RESULT: ${{ needs.backend.result }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
         run: |
-          test "$CHANGES" = success
-          [[ "$BACKEND" == success || "$BACKEND" == skipped ]]
-          [[ "$FRONTEND" == success || "$FRONTEND" == skipped ]]
+          set -euo pipefail
+          echo "Backend: $BACKEND_RESULT"
+          echo "Frontend: $FRONTEND_RESULT"
+          test "$BACKEND_RESULT" = success
+          test "$FRONTEND_RESULT" = success

@@ -1,7 +1,5 @@
-"""Offline checks that keep GitOps image and monorepo release assumptions explicit."""
+"""Offline checks guarding the reviewed SheriaLab / central GitOps contract."""
 import json
-import subprocess
-import sys
 import unittest
 from pathlib import Path
 
@@ -30,8 +28,8 @@ class SheriaLabContractTests(unittest.TestCase):
 
     def test_runtime_image_contract(self):
         self.assertIn('USER app', self.read('backend/Dockerfile'))
-        self.assertIn('target: runtime', self.read('.github/workflows/backend-image.yml'))
-        self.assertIn('sheria-ai-backend', self.read('.github/workflows/backend-image.yml'))
+        self.assertIn('AS runtime', self.read('backend/Dockerfile'))
+        self.assertIn('sheria-ai-backend', self.read('docs/CENTRAL_PUBLISHING.md'))
 
     def test_django_liveness_routes(self):
         urls = self.read('backend/config/urls.py')
@@ -41,18 +39,21 @@ class SheriaLabContractTests(unittest.TestCase):
     def test_react_router_ssr_not_static_only(self):
         self.assertIn('ssr: true', self.read('frontend/react-router.config.ts'))
         self.assertIn('netlifyReactRouter()', self.read('frontend/vite.config.ts'))
-        deploy = self.read('.github/workflows/frontend-production.yml')
-        self.assertIn('netlify deploy --build --prod', deploy)
-        self.assertNotIn('--dir=build/client', deploy)
+        self.assertIn('Netlify', self.read('docs/CENTRAL_PUBLISHING.md'))
 
-    def test_release_requires_explicit_approval(self):
-        for p in ('.github/workflows/backend-production.yml',
-                  '.github/workflows/frontend-production.yml'):
-            release = self.read(p)
-            self.assertIn('workflow_dispatch:', release)
-            self.assertIn('environment: production', release)
-        self.assertIn('skip_staging_check=true',
-                      self.read('.github/workflows/backend-production.yml'))
+    def test_production_release_is_not_automated_from_source(self):
+        for stale in ('backend-image.yml','backend-production.yml','frontend-production.yml'):
+            self.assertFalse((ROOT/'.github/workflows'/stale).exists())
+        self.assertIn('skip_staging_check=true', self.read('docs/CENTRAL_PUBLISHING.md'))
+
+    def test_ci_requires_success_not_skips(self):
+        ci=self.read('.github/workflows/ci.yml')
+        self.assertNotIn('dorny/paths-filter', ci)
+        self.assertIn('needs: [backend, frontend]', ci)
+        self.assertIn('test "$BACKEND_RESULT" = success', ci)
+        self.assertIn('test "$FRONTEND_RESULT" = success', ci)
+        self.assertIn('pnpm build', ci)
+        self.assertIn('--profile test run --rm -T tests', ci)
 
     def test_compose_keeps_existing_volume_namespace(self):
         c = self.read('compose.yaml')
