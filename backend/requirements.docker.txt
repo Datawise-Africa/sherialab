@@ -16,7 +16,7 @@ shortuuid>=1,<2
 cryptography>=43,<48
 bcrypt>=4,<6
 boto3>=1.35,<2
-pypdf>=5,<7
+pypdf>=7.1.1,<8
 python-docx>=1.1,<2
 pandas>=2.2,<3
 # Required by pandas.read_excel during ingest_cases (.xlsx and .xls).
