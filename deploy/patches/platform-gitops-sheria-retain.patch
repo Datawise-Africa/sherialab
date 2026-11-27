@@ -1,0 +1,10 @@
+--- a/apps/sheria-ai-backend/values.yaml
++++ b/apps/sheria-ai-backend/values.yaml
+@@ -64,6 +64,7 @@
+ 
+ persistence:
+   enabled: true
++  storageClass: do-block-storage-retain
+   size: 10Gi
+   mounts:
+     - path: /srv/app/chroma_db

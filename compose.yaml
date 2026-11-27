@@ -1,0 +1,8 @@
+# Docker Compose V2.20+ includes the already-tested backend Compose stack.
+# The nested file keeps all image build paths and named volumes unchanged.
+# Do not change the project name: existing local database/Chroma volumes may
+# belong to datawise-gpt-docker and must never be implicitly deleted.
+name: datawise-gpt-docker
+include:
+  - path: ./backend/compose.yaml
+    env_file: ./backend/.env.docker

@@ -1,0 +1,344 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* Sheria Lab brand — from the logo: deep navy, warm amber, cream.
+     `brand` is the navy ramp (50/100 are warm paper tints so light surfaces
+     feel like legal stationery, not gray-blue); `gold` is the amber accent. */
+  --color-brand-50: oklch(0.977 0.009 85);
+  --color-brand-100: oklch(0.952 0.014 85);
+  --color-brand-200: oklch(0.895 0.02 255);
+  --color-brand-300: oklch(0.815 0.035 255);
+  --color-brand-400: oklch(0.65 0.055 255);
+  --color-brand-500: oklch(0.52 0.075 255);
+  --color-brand-600: oklch(0.44 0.088 255);
+  --color-brand-700: oklch(0.375 0.085 256);
+  --color-brand-800: oklch(0.31 0.07 257);
+  --color-brand-900: oklch(0.255 0.055 258);
+  --color-brand-950: oklch(0.215 0.045 258);
+
+  --color-gold-100: oklch(0.95 0.05 85);
+  --color-gold-200: oklch(0.9 0.09 82);
+  --color-gold-300: oklch(0.85 0.12 78);
+  --color-gold-400: oklch(0.79 0.14 72);
+  --color-gold-500: oklch(0.73 0.15 68);
+  --color-gold-600: oklch(0.63 0.14 62);
+  --color-gold-700: oklch(0.52 0.12 58);
+}
+
+/* Route-transition bar: runs most of the way and waits, because the real
+   duration is unknown until the loaders resolve. */
+@keyframes route-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  60% {
+    transform: scaleX(0.7);
+  }
+  100% {
+    transform: scaleX(0.92);
+  }
+}
+
+@utility animate-route-progress {
+  animation: route-progress 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.977 0.009 85);
+  --foreground: oklch(0.215 0.045 258);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.215 0.045 258);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.215 0.045 258);
+  --primary: oklch(0.31 0.07 257);
+  --primary-foreground: oklch(0.977 0.009 85);
+  --secondary: oklch(0.952 0.014 85);
+  --secondary-foreground: oklch(0.215 0.045 258);
+  --muted: oklch(0.952 0.014 85);
+  --muted-foreground: oklch(0.52 0.04 258);
+  --accent: oklch(0.95 0.05 85);
+  --accent-foreground: oklch(0.215 0.045 258);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.91 0.012 85);
+  --input: oklch(0.91 0.012 85);
+  --ring: oklch(0.44 0.088 255);
+  --chart-1: oklch(0.31 0.07 257);
+  --chart-2: oklch(0.73 0.15 68);
+  --chart-3: oklch(0.52 0.075 255);
+  --chart-4: oklch(0.85 0.12 78);
+  --chart-5: oklch(0.65 0.055 255);
+  --sidebar: oklch(0.977 0.009 85);
+  --sidebar-foreground: oklch(0.215 0.045 258);
+  --sidebar-primary: oklch(0.31 0.07 257);
+  --sidebar-primary-foreground: oklch(0.977 0.009 85);
+  --sidebar-accent: oklch(0.95 0.05 85);
+  --sidebar-accent-foreground: oklch(0.215 0.045 258);
+  --sidebar-border: oklch(0.91 0.012 85);
+  --sidebar-ring: oklch(0.44 0.088 255);
+
+  /* Legacy "green theme" variable names, revalued to the navy brand ramp —
+     the search UI's custom utilities reference these names directly. */
+  --green-50: oklch(0.977 0.009 85);
+  --green-100: oklch(0.952 0.014 85);
+  --green-200: oklch(0.895 0.02 255);
+  --green-300: oklch(0.815 0.035 255);
+  --green-400: oklch(0.65 0.055 255);
+  --green-500: oklch(0.52 0.075 255);
+  --green-600: oklch(0.44 0.088 255);
+  --green-700: oklch(0.375 0.085 256);
+  --green-800: oklch(0.31 0.07 257);
+  --green-900: oklch(0.255 0.055 258);
+
+  /* Gray theme variables */
+  --gray-50: oklch(0.98 0 0);
+  --gray-100: oklch(0.95 0 0);
+  --gray-200: oklch(0.9 0 0);
+  --gray-300: oklch(0.85 0 0);
+  --gray-400: oklch(0.7 0 0);
+  --gray-500: oklch(0.55 0 0);
+  --gray-600: oklch(0.4 0 0);
+  --gray-700: oklch(0.25 0 0);
+  --gray-800: oklch(0.2 0 0);
+  --gray-900: oklch(0.15 0 0);
+}
+
+.dark {
+  --background: oklch(0.215 0.045 258);
+  --foreground: oklch(0.955 0.012 85);
+  --card: oklch(0.255 0.055 258);
+  --card-foreground: oklch(0.955 0.012 85);
+  --popover: oklch(0.255 0.055 258);
+  --popover-foreground: oklch(0.955 0.012 85);
+  --primary: oklch(0.79 0.14 72);
+  --primary-foreground: oklch(0.215 0.045 258);
+  --secondary: oklch(0.29 0.06 258);
+  --secondary-foreground: oklch(0.955 0.012 85);
+  --muted: oklch(0.29 0.06 258);
+  --muted-foreground: oklch(0.72 0.03 258);
+  --accent: oklch(0.31 0.07 257);
+  --accent-foreground: oklch(0.955 0.012 85);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.79 0.14 72);
+  --chart-1: oklch(0.79 0.14 72);
+  --chart-2: oklch(0.65 0.055 255);
+  --chart-3: oklch(0.85 0.12 78);
+  --chart-4: oklch(0.52 0.075 255);
+  --chart-5: oklch(0.9 0.09 82);
+  --sidebar: oklch(0.255 0.055 258);
+  --sidebar-foreground: oklch(0.955 0.012 85);
+  --sidebar-primary: oklch(0.79 0.14 72);
+  --sidebar-primary-foreground: oklch(0.215 0.045 258);
+  --sidebar-accent: oklch(0.31 0.07 257);
+  --sidebar-accent-foreground: oklch(0.955 0.012 85);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.79 0.14 72);
+
+  /* Legacy green-theme names, dark: lighter navy/steel ramp */
+  --green-50: oklch(0.25 0.05 258);
+  --green-100: oklch(0.29 0.06 258);
+  --green-200: oklch(0.33 0.065 258);
+  --green-300: oklch(0.4 0.07 257);
+  --green-400: oklch(0.5 0.07 256);
+  --green-500: oklch(0.6 0.06 255);
+  --green-600: oklch(0.72 0.05 255);
+  --green-700: oklch(0.66 0.055 255);
+  --green-800: oklch(0.58 0.06 255);
+  --green-900: oklch(0.5 0.065 256);
+
+  /* Dark mode gray theme variables */
+  --gray-50: oklch(0.25 0 0);
+  --gray-100: oklch(0.3 0 0);
+  --gray-200: oklch(0.35 0 0);
+  --gray-300: oklch(0.4 0 0);
+  --gray-400: oklch(0.5 0 0);
+  --gray-500: oklch(0.6 0 0);
+  --gray-600: oklch(0.7 0 0);
+  --gray-700: oklch(0.8 0 0);
+  --gray-800: oklch(0.85 0 0);
+  --gray-900: oklch(0.9 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .filter-sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--green-700) 34%, transparent)
+      transparent;
+  }
+
+  .filter-sidebar-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .filter-sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .filter-sidebar-scroll::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--green-700) 26%, transparent);
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+
+  .filter-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklch, var(--green-700) 42%, transparent);
+    background-clip: padding-box;
+  }
+
+  /* Green theme utilities */
+  .bg-green-theme {
+    background-color: var(--green-600);
+  }
+  .text-green-theme {
+    color: var(--green-600);
+  }
+  .border-green-theme {
+    border-color: var(--green-600);
+  }
+
+  /* Hover states */
+  .hover\:bg-green-theme:hover {
+    background-color: var(--green-700);
+  }
+  .hover\:text-green-theme:hover {
+    color: var(--green-700);
+  }
+  .hover\:border-green-theme:hover {
+    border-color: var(--green-700);
+  }
+
+  /* Focus states */
+  .focus\:border-green-theme:focus {
+    border-color: var(--green-600);
+  }
+  .focus\:ring-green-theme:focus {
+    --tw-ring-color: var(--green-600);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+/* "Writing pen" chat indicator — a pen travels left→right laying gold ink
+   along a baseline, fades at the end, and resets invisibly so the loop reads
+   as continuous handwriting rather than a hard snap-back. Paired keyframes
+   (pen + ink) share the same duration so nib and stroke stay in step. */
+@keyframes sheria-pen-write {
+  0% {
+    transform: translateX(0) rotate(-12deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    transform: translateX(18px) rotate(-4deg);
+    opacity: 1;
+  }
+  80% {
+    transform: translateX(18px) rotate(-4deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0) rotate(-12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sheria-pen-ink {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  80% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheria-pen-nib,
+  .sheria-pen-ink {
+    animation: none !important;
+  }
+  /* Static resting state: ink half-drawn, pen visible at the start. */
+  .sheria-pen-nib {
+    opacity: 1;
+    transform: rotate(-12deg);
+  }
+  .sheria-pen-ink {
+    opacity: 1;
+    transform: scaleX(0.6);
+  }
+}

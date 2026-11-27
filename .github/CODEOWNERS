@@ -1,0 +1,5 @@
+# Assign @Datawise-Africa/<team> after the private repository's team membership
+# is configured. Do not use fictional CODEOWNERS that block pull requests.
+# /backend/ @Datawise-Africa/backend-engineers
+# /frontend/ @Datawise-Africa/frontend-engineers
+# /.github/ @Datawise-Africa/platform-engineers

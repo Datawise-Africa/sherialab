@@ -1,0 +1,17 @@
+packages:
+  - '.'
+
+onlyBuiltDependencies:
+  - '@tailwindcss/oxide'
+  - esbuild
+allowBuilds:
+  '@tailwindcss/oxide': true
+  esbuild: true
+overrides:
+  body-parser: 1.20.6
+  morgan: 1.12.0
+  nanoid: 3.3.18
+  picomatch: 4.0.4
+  postcss: 8.5.23
+  qs: 6.15.2
+  rollup: 4.59.0

@@ -1,0 +1,163 @@
+name: datawise-gpt-docker
+
+x-api-env: &api-env
+  env_file: .env.docker
+  environment:
+    DB_HOST: db
+    DB_PORT: '5432'
+    CACHE_URL: redis://redis:6379/1
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_RESULT_BACKEND: redis://redis:6379/0
+    DJANGO_SETTINGS_MODULE: config.settings.container
+    LOCAL_HTTP: 'true'
+
+x-app-volumes: &app-volumes
+  - sheria_static:/srv/app/staticfiles
+  - sheria_media:/srv/app/media
+  - sheria_private_media:/srv/app/private_media
+  - sheria_chroma:/srv/app/chroma_db
+  - sheria_hf_cache:/home/app/.cache/huggingface
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:?Run docker/setup-local.sh and pass --env-file .env.docker}
+      POSTGRES_USER: ${DB_USER:?DB_USER required}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD required}
+    volumes:
+      - sheria_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory', '128mb', '--maxmemory-policy', 'noeviction']
+    volumes:
+      - sheria_redis:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  init:
+    # All app roles use the same immutable runtime image built by api.
+    # Run `docker compose --env-file .env.docker build api` before starting.
+    image: datawise-gpt-docker:local
+    <<: *api-env
+    command: init
+    restart: 'no'
+    volumes: *app-volumes
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  api:
+    image: datawise-gpt-docker:local
+    build:
+      context: .
+      target: runtime
+    <<: *api-env
+    command: api
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8000:8000'
+    volumes: *app-volumes
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'from urllib.request import urlopen; urlopen("http://127.0.0.1:8000/health/ready/", timeout=3).close()']
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
+
+  worker:
+    image: datawise-gpt-docker:local
+    <<: *api-env
+    command: worker
+    restart: unless-stopped
+    volumes: *app-volumes
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  # One-off jobs; neither runs during normal application startup.
+  # Keep source files on the host and mount them read-only for ingestion.
+  ingest:
+    profiles: ['corpus']
+    image: datawise-gpt-docker:local
+    <<: *api-env
+    command: ['python', 'manage.py', 'ingest_cases', '--skip-processed', '--strict-errors']
+    restart: 'no'
+    volumes:
+      - ./data:/srv/app/data:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  # Embeddings are CPU-intensive. Run this on the development/build machine,
+  # then export the persistent Chroma volume and transfer the artifact.
+  embed:
+    profiles: ['corpus']
+    image: datawise-gpt-docker:local
+    <<: *api-env
+    command: ['python', 'manage.py', 'build_embeddings', '--batch-size', '16', '--encode-batch-size', '16', '--strict-errors']
+    restart: 'no'
+    mem_limit: ${EMBED_MAX_MEMORY:-4g}
+    cpus: ${EMBED_CPUS:-2.0}
+    environment:
+      DB_HOST: db
+      DB_PORT: '5432'
+      CACHE_URL: redis://redis:6379/1
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      DJANGO_SETTINGS_MODULE: config.settings.container
+      LOCAL_HTTP: 'true'
+      OMP_NUM_THREADS: ${EMBED_CPU_THREADS:-2}
+      MKL_NUM_THREADS: ${EMBED_CPU_THREADS:-2}
+    volumes: *app-volumes
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  tests:
+    profiles: ['test']
+    build:
+      context: .
+      target: test
+    <<: *api-env
+    environment:
+      DB_HOST: db
+      DB_PORT: '5432'
+      CACHE_URL: redis://redis:6379/1
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      DJANGO_SETTINGS_MODULE: config.settings.testing
+      LOCAL_HTTP: 'true'
+    command: pytest -q
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  sheria_postgres:
+  sheria_redis:
+  sheria_static:
+  sheria_media:
+  sheria_private_media:
+  sheria_chroma:
+  sheria_hf_cache:
