@@ -76,7 +76,7 @@
     "@changesets/changelog-github": "^0.7.0",
     "@changesets/cli": "^2.31.0",
     "@commitlint/cli": "^20.5.0",
-    "@commitlint/config-conventional": "^20.5.0",
+    "@commitlint/config-conventional": "^21.2.4",
     "@eslint/js": "^9.33.0",
     "@forge42/seo-tools": "^1.4.5",
     "@netlify/vite-plugin-react-router": "^3.1.1",
