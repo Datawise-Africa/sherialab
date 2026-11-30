@@ -8,7 +8,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     DJANGO_SETTINGS_MODULE=config.settings.container \
     HF_HOME=/home/app/.cache/huggingface \
     OMP_NUM_THREADS=2 \
-    TOKENIZERS_PARALLELISM=false
+    TOKENIZERS_PARALLELISM=false \
+    ANONYMIZED_TELEMETRY=False
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates libgomp1 libpq5 && \

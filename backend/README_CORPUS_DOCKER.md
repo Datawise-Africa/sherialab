@@ -1,4 +1,4 @@
-# Sheria Africa — legal corpus setup and offline Chroma deployment
+# Sheria Lab — legal corpus setup and offline Chroma deployment
 
 This guide applies to the **Docker backend** (`datawise_gpt_docker`). The
 frontend stays on Netlify. It documents the application's existing two-stage

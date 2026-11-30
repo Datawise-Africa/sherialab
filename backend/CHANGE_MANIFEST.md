@@ -1,4 +1,4 @@
-# Sheria Africa — optimization change manifest
+# Sheria Lab — optimization change manifest
 
 The two source trees are the supplied backend/frontend snapshots with the
 specific changes below. No original `.env`, `.git`, virtualenv, build output or

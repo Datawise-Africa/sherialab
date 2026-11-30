@@ -91,6 +91,14 @@ LOGGING = {
                 'sentence_transformers', 'chromadb',
             )
         },
+        # Telemetry is disabled (ANONYMIZED_TELEMETRY=False), but chromadb 0.6
+        # still calls posthog>=6 with a removed signature and logs an ERROR per
+        # client/collection call. Nothing is sent; this only drops the noise.
+        'chromadb.telemetry.product.posthog': {
+            'handlers': ['debug_file'],
+            'level': 'CRITICAL',
+            'propagate': False,
+        },
     },
 }
 

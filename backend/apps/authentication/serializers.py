@@ -81,7 +81,20 @@ class RegistrationSerializer(serializers.ModelSerializer):
         return user
     
 class RefreshTokenSerializer(serializers.Serializer):
-    refresh_token = serializers.CharField(max_length=1000)
+    """
+    Accepts the token as `refresh` (SimpleJWT's name, which the frontend BFF
+    sends) or the legacy `refresh_token`. Accepting only the legacy name made
+    every BFF refresh fail, logging users out when their access token expired.
+    """
+
+    refresh = serializers.CharField(max_length=1000, required=False)
+    refresh_token = serializers.CharField(max_length=1000, required=False)
+
+    def validate(self, attrs):
+        token = attrs.get('refresh') or attrs.get('refresh_token')
+        if not token:
+            raise serializers.ValidationError({'refresh': 'This field is required.'})
+        return {'refresh': token}
 
 class PasswordResetSerializer(serializers.Serializer):
     email = serializers.EmailField()

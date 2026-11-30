@@ -7,16 +7,18 @@ is specific to practising as a lawyer on the marketplace.
 """
 
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 from shortuuid.django_fields import ShortUUIDField
 
 from apps.marketplace.validators import PUBLIC_IMAGE_VALIDATORS
 
-from .common import ModeratedProfile
+from .common import ModeratedProfile, ProfessionalStanding
+from .enums import ProfessionalKind
 from .taxonomy import County, Language, PracticeArea, ProfessionalPosition, Specialization
 
 
-class LawyerProfile(ModeratedProfile):
+class LawyerProfile(ModeratedProfile, ProfessionalStanding):
     """
     A single advocate's public professional identity.
 
@@ -68,6 +70,18 @@ class LawyerProfile(ModeratedProfile):
         unique=True,
         help_text="Law Society of Kenya practising number. Set at approval; admin-only thereafter.",
     )
+    professional_kind = models.CharField(
+        max_length=24,
+        choices=ProfessionalKind.choices,
+        default=ProfessionalKind.ADVOCATE,
+        db_index=True,
+    )
+    admission_number = models.CharField(max_length=64, blank=True)
+    practising_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    # For legal professionals who are not advocates: what they are qualified
+    # in and where they work, verified instead of a practising number.
+    qualification_summary = models.CharField(max_length=255, blank=True)
+    employer_or_institution = models.CharField(max_length=200, blank=True)
 
     # --- Professional information (spec §13) ---
     professional_title = models.CharField(max_length=150, blank=True)
@@ -132,6 +146,7 @@ class LawyerProfile(ModeratedProfile):
         db_index=True,
         help_text="Central to remote legal access, so it is a first-class search filter.",
     )
+    service_modes = models.JSONField(default=list, blank=True)
 
     class Meta:
         db_table = 'marketplace_lawyer_profiles'
@@ -139,6 +154,8 @@ class LawyerProfile(ModeratedProfile):
         indexes = [
             # Public listings always filter on status and usually on location.
             models.Index(fields=['status', 'county'], name='mp_lawyer_status_county_idx'),
+            # Fuzzy name search (pg_trgm).
+            GinIndex(fields=['display_name'], name='mp_lawyer_name_trgm', opclasses=['gin_trgm_ops']),
         ]
 
     def __str__(self):

@@ -13,9 +13,11 @@ Two deliberate choices here:
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from ..storage import get_private_storage
 from ..validators import VERIFICATION_DOCUMENT_VALIDATORS
+from .enums import VerificationStatus, VerificationSubject
 from .firm import FirmProfile
 from .lawyer import LawyerProfile
 from .taxonomy import TaxonomyTerm
@@ -208,3 +210,66 @@ class MarketplaceAuditLog(models.Model):
     def __str__(self):
         target = self.lawyer or self.firm
         return f"{self.get_action_display()} — {target} by {self.actor}"
+
+
+class ProfessionalVerificationCheck(models.Model):
+    """
+    One dated check of an advocate's or firm's professional standing.
+
+    Kept as history rather than overwritten: the profile's
+    `verification_status` / `verification_expires_at` are the current summary,
+    and these rows are the evidence for it — which source was consulted, by
+    whom, and until when the result holds. Exactly one of lawyer / firm is set,
+    the same pattern `VerificationDocument` uses.
+    """
+
+    lawyer = models.ForeignKey(
+        LawyerProfile,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='verification_checks',
+    )
+    firm = models.ForeignKey(
+        FirmProfile,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='verification_checks',
+    )
+    subject = models.CharField(max_length=32, choices=VerificationSubject.choices)
+    status = models.CharField(max_length=20, choices=VerificationStatus.choices)
+    source_name = models.CharField(max_length=160)
+    source_url = models.URLField(blank=True)
+    source_reference = models.CharField(max_length=160, blank=True)
+    practising_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    checked_at = models.DateTimeField(default=timezone.now, db_index=True)
+    expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    checked_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='+',
+    )
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        db_table = 'marketplace_professional_verification_checks'
+        ordering = ['-checked_at', '-id']
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(firm__isnull=True, lawyer__isnull=False)
+                    | models.Q(firm__isnull=False, lawyer__isnull=True)
+                ),
+                name='mp_verification_targets_one_profile',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['lawyer', '-checked_at'], name='mp_verify_lawyer_date_idx'),
+            models.Index(fields=['firm', '-checked_at'], name='mp_verify_firm_date_idx'),
+        ]
+
+    def __str__(self):
+        target = self.lawyer or self.firm
+        return f"{self.get_subject_display()} — {self.get_status_display()} ({target})"

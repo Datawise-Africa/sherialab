@@ -1,6 +1,6 @@
 > **Monorepo:** This backend now lives under `sherialab/backend/`. From the repository root use `docker compose --env-file backend/.env.docker ...` after running `backend/docker/setup-local.sh`. The original commands below still work when run inside `backend/`, and preserve the existing Docker Compose project and volumes. Production images are built from `backend/` in GitHub Actions; see [`../docs/PRODUCTION_DEPLOYMENT.md`](../docs/PRODUCTION_DEPLOYMENT.md).
 
-# Sheria Africa backend — `datawise_gpt_docker`
+# Sheria Lab backend — `datawise_gpt_docker`
 
 ## Project structure
 

@@ -1,6 +1,6 @@
 """Prompt loading.
 
-All of Sheria AI's *judgment* lives in the .md files in this folder, not in
+All of Sheria Lab's *judgment* lives in the .md files in this folder, not in
 Python. This module only does the plumbing: read the files, compose the shared
 system preamble with each task body, and fill placeholders.
 

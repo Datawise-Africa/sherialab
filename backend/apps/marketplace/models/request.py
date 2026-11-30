@@ -18,7 +18,14 @@ from django.db import models, transaction
 from django.utils import timezone
 from shortuuid.django_fields import ShortUUIDField
 
-from .enums import FirmMemberRole, PaymentStatus, ProfileStatus, RequestStatus
+from .enums import (
+    EngagementStage,
+    FirmMemberRole,
+    PaymentStatus,
+    ProfileStatus,
+    RequestStatus,
+    RequestUrgency,
+)
 from .firm import FirmMember, FirmProfile
 from .lawyer import LawyerProfile
 from .taxonomy import County, PracticeArea, Specialization
@@ -169,6 +176,38 @@ class LegalRequest(models.Model):
         blank=True,
         help_text="Optional message from the professional, shown to the client with the decision.",
     )
+
+    # --- Matter intake detail (marketplace migration 0016) ---
+    urgency = models.CharField(
+        max_length=16,
+        choices=RequestUrgency.choices,
+        default=RequestUrgency.ROUTINE,
+        db_index=True,
+    )
+    deadline_at = models.DateTimeField(null=True, blank=True)
+    matter_stage = models.CharField(max_length=120, blank=True)
+    court_or_tribunal = models.CharField(max_length=180, blank=True)
+    opposing_parties = models.TextField(blank=True)
+    budget_range = models.CharField(max_length=80, blank=True)
+    pro_bono_requested = models.BooleanField(default=False)
+    preferred_contact_method = models.CharField(max_length=20, blank=True)
+    accessibility_needs = models.TextField(blank=True)
+    ai_summary = models.TextField(blank=True)
+    ai_summary_consent = models.BooleanField(default=False)
+    conflict_check_consent = models.BooleanField(default=False)
+
+    # --- Engagement after acceptance ---
+    engagement_stage = models.CharField(
+        max_length=32,
+        choices=EngagementStage.choices,
+        default=EngagementStage.REQUESTED,
+        db_index=True,
+    )
+    consultation_at = models.DateTimeField(null=True, blank=True)
+    consultation_mode = models.CharField(max_length=20, blank=True)
+    engagement_confirmed_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
 
     # --- Payment, dormant in the MVP (spec §42, §74) ---
     payment_required = models.BooleanField(default=False)

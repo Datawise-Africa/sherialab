@@ -1,4 +1,4 @@
-# Sheria Africa backend — local production-like Docker validation
+# Sheria Lab backend — local production-like Docker validation
 
 The React Router frontend **stays on Netlify**. Only Django and its supporting
 services are containerized. This Compose file is a **local validation stack**,
