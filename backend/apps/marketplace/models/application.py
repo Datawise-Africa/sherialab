@@ -9,10 +9,9 @@ has signed up — which is exactly the step this flow removes. The application
 therefore holds the raw submission on its own, and an administrator's approval
 is what mints the account and the profile, in one transaction.
 
-Only two applicant types exist: ADVOCATE and FIRM. There is deliberately no
-"lawyer" option — a practising number is the only credential the platform can
-actually check, and someone without one cannot be verified, so we do not invite
-them to apply and then fail them at review.
+Legal professionals who are not advocates may also apply.  Their qualification
+and role are verified without implying that they hold a practising certificate
+or may provide reserved representation services.
 
 The application is kept after approval. It is the record of what was claimed at
 the time, which is what a dispute about a listing is ultimately argued from.
@@ -27,6 +26,7 @@ from .taxonomy import County, PracticeArea
 
 class ApplicantType(models.TextChoices):
     ADVOCATE = 'advocate', 'Advocate'
+    LEGAL_PROFESSIONAL = 'legal_professional', 'Legal professional (not an advocate)'
     FIRM = 'firm', 'Law Firm'
 
 
@@ -92,6 +92,9 @@ class MarketplaceApplication(models.Model):
         db_index=True,
         help_text="Law Society of Kenya practising number. The advocate's only checkable credential.",
     )
+    qualification_summary = models.CharField(max_length=255, blank=True)
+    professional_role = models.CharField(max_length=150, blank=True)
+    employer_or_institution = models.CharField(max_length=200, blank=True)
 
     # --- Firm fields ---
     firm_name = models.CharField(max_length=200, blank=True)
@@ -129,6 +132,7 @@ class MarketplaceApplication(models.Model):
     # tick that is not stored proves nothing later, so the moment is recorded
     # with the row it belongs to.
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)
+    marketplace_terms_accepted_at = models.DateTimeField(null=True, blank=True)
 
     submitted_at = models.DateTimeField(auto_now_add=True)
     reviewed_by = models.ForeignKey(
@@ -185,6 +189,10 @@ class MarketplaceApplication(models.Model):
     @property
     def is_advocate(self):
         return self.applicant_type == ApplicantType.ADVOCATE
+
+    @property
+    def is_legal_professional(self):
+        return self.applicant_type == ApplicantType.LEGAL_PROFESSIONAL
 
     @property
     def is_firm(self):

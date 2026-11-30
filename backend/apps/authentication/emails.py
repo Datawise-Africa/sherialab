@@ -53,24 +53,24 @@ def send_password_reset_otp(user) -> None:
     minutes = settings.OTP_EXPIRY_MINUTES
     body = (
         f"Hi,\n\n"
-        f"You (or someone using your email) asked to reset your Sheria AI password.\n\n"
+        f"You (or someone using your email) asked to reset your Sheria Lab password.\n\n"
         f"Your reset code is: {code}\n\n"
         f"It expires in {minutes} minutes. If you didn't request this, you can ignore this email — "
         f"your password will stay the same.\n\n"
-        f"— The Sheria AI team"
+        f"— The Sheria Lab team"
     )
-    _send('Reset your Sheria AI password', body, user.email)
+    _send('Reset your Sheria Lab password', body, user.email)
 
 
 def send_verification_otp(user) -> None:
     code = issue_otp(user)
     minutes = settings.OTP_EXPIRY_MINUTES
     body = (
-        f"Welcome to Sheria AI!\n\n"
+        f"Welcome to Sheria Lab!\n\n"
         f"Please confirm this is your email address by entering the code below "
         f"on the verification screen.\n\n"
         f"Your verification code is: {code}\n\n"
         f"It expires in {minutes} minutes.\n\n"
-        f"— The Sheria AI team"
+        f"— The Sheria Lab team"
     )
-    _send('Verify your Sheria AI account', body, user.email)
+    _send('Verify your Sheria Lab account', body, user.email)

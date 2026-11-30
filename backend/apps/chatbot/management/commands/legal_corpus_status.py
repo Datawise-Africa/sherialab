@@ -9,7 +9,7 @@ from apps.chatbot.models import Case, ConstitutionProvision, LegalInstrument, Le
 
 
 class Command(BaseCommand):
-    help = "Validate and report Sheria AI legal corpus coverage"
+    help = "Validate and report Sheria Lab legal corpus coverage"
 
     def add_arguments(self, parser):
         parser.add_argument('--chroma-path', default='./chroma_db')

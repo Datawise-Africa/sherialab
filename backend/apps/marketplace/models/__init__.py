@@ -16,19 +16,25 @@ from .application import (
 from .common import (
     ModeratedProfile,
     ModeratedProfileQuerySet,
+    ProfessionalStanding,
     missing_required_documents,
 )
 from .conversation import Conversation, ConversationQuerySet, Message, MessageQuerySet
 from .enums import (
     ConversationStatus,
+    EngagementStage,
     FirmMemberRole,
     InvitationStatus,
     NotificationKind,
     PaymentStatus,
+    ProfessionalKind,
     ProfileStatus,
     RequestStatus,
+    RequestUrgency,
     ReviewReportReason,
     ReviewStatus,
+    VerificationStatus,
+    VerificationSubject,
 )
 from .firm import (
     MINIMUM_FIRM_ADVOCATES,
@@ -53,11 +59,13 @@ from .taxonomy import (
 from .verification import (
     MarketplaceAuditLog,
     ModerationAction,
+    ProfessionalVerificationCheck,
     VerificationDocument,
     VerificationDocumentType,
 )
 
 __all__ = [
+    'administered_firm_ids',
     'ApplicantType',
     'ApplicationRosterEntry',
     'ApplicationStatus',
@@ -65,13 +73,13 @@ __all__ = [
     'ConversationQuerySet',
     'ConversationStatus',
     'County',
+    'EngagementStage',
     'FirmMember',
     'FirmMemberRole',
     'FirmOffice',
     'FirmProfile',
     'FirmRosterMember',
     'FirmRosterRequest',
-    'MINIMUM_FIRM_ADVOCATES',
     'InvitationStatus',
     'Language',
     'LawyerEducation',
@@ -83,6 +91,8 @@ __all__ = [
     'MarketplaceAuditLog',
     'Message',
     'MessageQuerySet',
+    'MINIMUM_FIRM_ADVOCATES',
+    'missing_required_documents',
     'ModeratedProfile',
     'ModeratedProfileQuerySet',
     'ModerationAction',
@@ -91,9 +101,14 @@ __all__ = [
     'NotificationQuerySet',
     'PaymentStatus',
     'PracticeArea',
+    'ProfessionalKind',
     'ProfessionalPosition',
+    'ProfessionalStanding',
+    'ProfessionalVerificationCheck',
     'ProfileStatus',
+    'recalculate_rating',
     'RequestStatus',
+    'RequestUrgency',
     'Review',
     'ReviewInvitation',
     'ReviewInvitationQuerySet',
@@ -104,7 +119,6 @@ __all__ = [
     'Specialization',
     'VerificationDocument',
     'VerificationDocumentType',
-    'administered_firm_ids',
-    'missing_required_documents',
-    'recalculate_rating',
+    'VerificationStatus',
+    'VerificationSubject',
 ]

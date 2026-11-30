@@ -109,6 +109,27 @@ class FederatedLegalSearchTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["results"][0]["locator"], "Section 203")
 
+    def test_free_text_finds_constitution_and_legislation_body_text(self):
+        # Neither query is a locator, so a hit can only come from the
+        # trigger-maintained search_vector (migration chatbot 0012).
+        response = self.client.get("/api/chatbot/search/legal/", {"q": "fundamental freedoms"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["source_counts"]["constitution"], 1)
+
+        response = self.client.get("/api/chatbot/search/legal/", {"q": "malice aforethought"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["source_counts"]["legislation"], 1)
+        self.assertEqual(response.data["results"][0]["id"], str(self.section.id))
+
+    def test_instrument_rename_refreshes_its_provisions_search_vector(self):
+        LegalInstrument.objects.filter(pk=self.instrument.pk).update(title="Criminal Offences Code")
+        response = self.client.get(
+            "/api/chatbot/search/legal/",
+            {"q": "criminal offences", "source_types": "legislation"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["source_counts"]["legislation"], 1)
+
     def test_source_detail_returns_full_text(self):
         response = self.client.get(
             f"/api/chatbot/sources/legislation/{self.section.id}/"

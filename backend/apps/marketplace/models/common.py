@@ -10,7 +10,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-from .enums import ProfileStatus
+from .enums import ProfileStatus, VerificationStatus
 
 
 def missing_required_documents(profile, *, applies):
@@ -96,7 +96,7 @@ class ModeratedProfile(models.Model):
     verified_badge_active = models.BooleanField(
         default=False,
         db_index=True,
-        help_text="Shows the 'Verified by Sheria Africa' badge. Filterable, but never a ranking boost.",
+        help_text="Shows the 'Verified by Sheria Lab' badge. Filterable, but never a ranking boost.",
     )
 
     # --- Denormalised review aggregates (spec §36, §60). ---
@@ -161,3 +161,46 @@ class ModeratedProfile(models.Model):
             self.review_notes = notes
         if save:
             self.save(update_fields=['status', 'reviewed_by', 'reviewed_at', 'review_notes', 'updated_at'])
+
+
+class ProfessionalStanding(models.Model):
+    """
+    Credential verification, availability and staged public edits.
+
+    Shared by advocate and firm profiles (marketplace migration 0016). Kept
+    apart from `ModeratedProfile` because it answers different questions:
+    moderation decides whether a listing is published, while these fields
+    record whether its credentials were confirmed, until when, and whether the
+    professional is currently taking on work.
+    """
+
+    verification_status = models.CharField(
+        max_length=20,
+        choices=VerificationStatus.choices,
+        default=VerificationStatus.UNVERIFIED,
+        db_index=True,
+    )
+    verification_checked_at = models.DateTimeField(null=True, blank=True)
+    verification_expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
+
+    accepting_new_clients = models.BooleanField(default=True, db_index=True)
+    typical_response_hours = models.PositiveSmallIntegerField(null=True, blank=True)
+    offers_pro_bono = models.BooleanField(default=False, db_index=True)
+
+    # Edits to an already-published profile wait here for review instead of
+    # going live straight away.
+    pending_public_changes = models.JSONField(default=dict, blank=True)
+    pending_changes_submitted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        abstract = True
+
+    @property
+    def has_current_verification(self):
+        return (
+            self.verification_status == VerificationStatus.VERIFIED
+            and (
+                self.verification_expires_at is None
+                or self.verification_expires_at > timezone.now()
+            )
+        )

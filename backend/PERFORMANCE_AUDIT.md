@@ -1,4 +1,4 @@
-# Sheria Africa — code-based performance and deployment audit
+# Sheria Lab — code-based performance and deployment audit
 
 **Sources inspected:** `datawise_gpt(5).zip` (Django/DRF) and
 `sheria-ai-ui(3).zip` (React Router 7, Netlify). Audit uses code inspection;

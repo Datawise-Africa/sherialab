@@ -287,3 +287,37 @@ class LoginUserBlockTests(TestCase):
         # avatar from, so every signed-in user rendered as one letter.
         self.assertEqual(block['first_name'], 'Forinda')
         self.assertEqual(block['last_name'], 'Tester')
+
+
+class RefreshTokenContractTests(TestCase):
+    """The frontend BFF posts `{refresh}` and reads `access` from the reply."""
+
+    def setUp(self):
+        self.client = APIClient()
+        user = User.objects.create_user(email='refresh@example.com', password='StrongPassw0rd!')
+        user.is_verified = True
+        user.save(update_fields=['is_verified'])
+        login = self.client.post(
+            '/auth/login/',
+            {'email': 'refresh@example.com', 'password': 'StrongPassw0rd!'},
+            format='json',
+        )
+        self.refresh = login.data['refresh']
+
+    def test_bff_payload_returns_a_usable_access_token(self):
+        response = self.client.post('/auth/refresh-token/', {'refresh': self.refresh}, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
+        self.assertEqual(self.client.get('/auth/profile/').status_code, 200)
+
+    def test_legacy_payload_and_keys_still_work(self):
+        response = self.client.post('/auth/refresh-token/', {'refresh_token': self.refresh}, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('access_token', response.data)
+        self.assertEqual(response.data['refresh_token'], self.refresh)
+
+    def test_invalid_or_missing_token_is_rejected(self):
+        self.assertEqual(
+            self.client.post('/auth/refresh-token/', {'refresh': 'nope'}, format='json').status_code, 400
+        )
+        self.assertEqual(self.client.post('/auth/refresh-token/', {}, format='json').status_code, 400)

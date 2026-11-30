@@ -1,6 +1,6 @@
 # Datawise GPT
 
-Backend for **Sheria AI**, the Datawise Africa LLM service. Django + DRF API
+Backend for **Sheria Lab**, the Datawise Africa LLM service. Django + DRF API
 that exposes a chatbot grounded in Kenyan case law **and the Constitution of
 Kenya** (Postgres + ChromaDB + Groq) along with authentication and an admin
 analytics dashboard.

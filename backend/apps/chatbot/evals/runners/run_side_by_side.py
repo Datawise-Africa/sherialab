@@ -161,9 +161,9 @@ def _render_report(cases, results_a, results_b, key, stamp) -> str:
         sections.append(_render_case(case, first, second))
     return f"""<!doctype html>
 <html><head><meta charset="utf-8">
-<title>Sheria AI — blind model comparison ({stamp})</title>
+<title>Sheria Lab — blind model comparison ({stamp})</title>
 <style>{_CSS}</style></head><body>
-<h1>Sheria AI — blind side-by-side model comparison</h1>
+<h1>Sheria Lab — blind side-by-side model comparison</h1>
 <div class="howto">
   <strong>How to score:</strong> for each case, read the question and the
   criteria, then judge Answer 1 and Answer 2 against them. You do not know

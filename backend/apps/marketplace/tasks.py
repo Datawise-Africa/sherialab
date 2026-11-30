@@ -28,6 +28,6 @@ def deliver_notification_email(notification_id):
     lines = [notification.body or notification.title]
     if link:
         lines.append(f"\n{link}")
-    lines.append('\n— The Sheria Africa team')
+    lines.append('\n— The Sheria Lab team')
     deliver_marketplace_email.run(notification.title, '\n'.join(lines), [notification.recipient.email])
     Notification.objects.filter(pk=notification.pk).update(email_sent=True)

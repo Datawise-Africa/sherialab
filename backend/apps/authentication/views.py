@@ -101,13 +101,17 @@ class RefreshTokenViewSet(ModelViewSet):
         serializer.is_valid(raise_exception=True)
 
         try:
-            refresh_token = serializer.validated_data['refresh_token']
+            refresh_token = serializer.validated_data['refresh']
             token = RefreshToken(refresh_token)
             access_token = str(token.access_token)
 
+            # `access`/`refresh` are what the frontend BFF reads; the
+            # `*_token` keys are kept for existing clients.
             return Response({
+                'access': access_token,
+                'refresh': refresh_token,
+                'access_token': access_token,
                 'refresh_token': refresh_token,
-                'access_token': access_token
             }, status=status.HTTP_200_OK)
         except Exception as e:
             return Response({'error': 'Invalid refresh token'}, status=status.HTTP_400_BAD_REQUEST)

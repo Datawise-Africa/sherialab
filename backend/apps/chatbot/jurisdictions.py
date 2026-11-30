@@ -96,7 +96,7 @@ def jurisdiction_guard(text: str) -> dict | None:
             "name": joined,
             "status": "needs_clarification",
             "direct_reply": (
-                f"Your question appears to involve {joined}. Sheria AI currently "
+                f"Your question appears to involve {joined}. Sheria Lab currently "
                 "researches Kenyan law only. Which part should I analyse under Kenyan law?"
             ),
         }
@@ -108,7 +108,7 @@ def jurisdiction_guard(text: str) -> dict | None:
         "status": "unsupported",
         "direct_reply": (
             f"I can identify this as a {country['name']} law question, but this "
-            "version of Sheria AI is currently grounded only in Kenyan law."
+            "version of Sheria Lab is currently grounded only in Kenyan law."
         ),
     }
 

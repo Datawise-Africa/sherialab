@@ -6,12 +6,13 @@ A firm is a first-class marketplace entity, not a group of lawyers (spec Rule
 """
 
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 from shortuuid.django_fields import ShortUUIDField
 
 from apps.marketplace.validators import PUBLIC_IMAGE_VALIDATORS
 
-from .common import ModeratedProfile
+from .common import ModeratedProfile, ProfessionalStanding
 from .enums import FirmMemberRole
 from .lawyer import LawyerProfile
 from .taxonomy import County, Language, PracticeArea, Specialization
@@ -26,7 +27,7 @@ from .taxonomy import County, Language, PracticeArea, Specialization
 MINIMUM_FIRM_ADVOCATES = 2
 
 
-class FirmProfile(ModeratedProfile):
+class FirmProfile(ModeratedProfile, ProfessionalStanding):
     """
     A registered legal practice.
 
@@ -57,6 +58,9 @@ class FirmProfile(ModeratedProfile):
         unique=True,
         help_text="Firm KRA PIN. Set at approval; admin-only thereafter.",
     )
+    registration_number = models.CharField(max_length=80, blank=True)
+    professional_indemnity_expires_at = models.DateField(null=True, blank=True)
+    remote_consultation_available = models.BooleanField(default=False, db_index=True)
     logo = models.ImageField(
         upload_to='marketplace/firms/logos/',
         validators=PUBLIC_IMAGE_VALIDATORS,
@@ -107,6 +111,9 @@ class FirmProfile(ModeratedProfile):
         ordering = ['-average_rating', '-review_count']
         indexes = [
             models.Index(fields=['status'], name='mp_firm_status_idx'),
+            # Fuzzy name search (pg_trgm).
+            GinIndex(fields=['name'], name='mp_firm_name_trgm', opclasses=['gin_trgm_ops']),
+            GinIndex(fields=['trading_name'], name='mp_firm_trade_trgm', opclasses=['gin_trgm_ops']),
         ]
 
     def __str__(self):
