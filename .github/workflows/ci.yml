@@ -37,6 +37,11 @@ jobs:
         run: docker compose --env-file backend/.env.docker --profile test build tests
       - name: Run Django tests using disposable PostgreSQL and Redis
         run: docker compose --env-file backend/.env.docker --profile test run --rm -T tests
+      - name: Verify Django models match migrations
+        run: |
+          docker compose --env-file backend/.env.docker \
+            --profile test run --rm -T tests \
+            python manage.py makemigrations --check --dry-run --noinput
       - name: Diagnostic logs on failure
         if: failure()
         run: docker compose --env-file backend/.env.docker --profile test logs --tail=120 db redis || true
