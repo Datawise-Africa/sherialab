@@ -1,3 +1,5 @@
+> **Updated Nov 27 2026:** The previous per-app image and production deployment workflows have been retired. For the new credential-centralized CI, registry publishing and release instructions, use [CENTRAL_PUBLISHING.md](CENTRAL_PUBLISHING.md) and the matching `platform-gitops` publish workflow. Historical references to `DOCR_PUSH_TOKEN`/`backend-image.yml` below are superseded.
+
 # SheriaLab production-only deployment — operator runbook
 
 This is the authority for deployments of this monorepo, using the existing

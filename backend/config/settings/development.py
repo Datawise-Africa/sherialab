@@ -26,14 +26,22 @@ LOGGING = {
     # questions, retrieved judgments and attached-document text. Keep useful
     # application debugging without leaking prompts or flooding the terminal.
     'loggers': {
-        name: {
+        **{
+            name: {
+                'handlers': ['console'],
+                'level': 'WARNING',
+                'propagate': False,
+            }
+            for name in (
+                'groq', 'httpcore', 'httpx', 'huggingface_hub',
+                'sentence_transformers', 'chromadb',
+            )
+        },
+        # See production.py: disabled chromadb telemetry still logs errors.
+        'chromadb.telemetry.product.posthog': {
             'handlers': ['console'],
-            'level': 'WARNING',
+            'level': 'CRITICAL',
             'propagate': False,
-        }
-        for name in (
-            'groq', 'httpcore', 'httpx', 'huggingface_hub',
-            'sentence_transformers', 'chromadb',
-        )
+        },
     },
 }

@@ -72,7 +72,7 @@ def _send_email(notification: Notification) -> None:
     lines = [notification.body or notification.title]
     if notification.link:
         lines.append(f"\n{_frontend_url(notification.link)}")
-    lines.append('\n— The Sheria Africa team')
+    lines.append('\n— The Sheria Lab team')
 
     try:
         send_mail(
@@ -142,7 +142,7 @@ def send_invitation_email(invitation) -> bool:
         f"{link}\n\n"
         f"The link works once and expires in 30 days. If you would rather not, "
         f"you can ignore this email — nobody is told either way.\n\n"
-        f"— The Sheria Africa team"
+        f"— The Sheria Lab team"
     )
 
     try:

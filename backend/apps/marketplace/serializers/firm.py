@@ -64,7 +64,7 @@ class FirmMemberSerializer(serializers.ModelSerializer):
 
     def validate_email(self, value):
         """
-        Members must already hold a Sheria Africa account.
+        Members must already hold a Sheria Lab account.
 
         Creating accounts on someone's behalf would mean a firm could generate
         logins for people who never agreed to join the platform.
@@ -72,7 +72,7 @@ class FirmMemberSerializer(serializers.ModelSerializer):
         user = User.objects.filter(email__iexact=value).first()
         if user is None:
             raise serializers.ValidationError(
-                "No Sheria Africa account uses that email. Ask them to register first."
+                "No Sheria Lab account uses that email. Ask them to register first."
             )
         self.context['resolved_user'] = user
         return value

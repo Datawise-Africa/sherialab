@@ -89,13 +89,13 @@ def send_application_received(application) -> None:
     """Acknowledge a submission, so nobody is left wondering if it arrived."""
     body = (
         f"Hi {application.display_name},\n\n"
-        f"We have received your application to join the Sheria Africa marketplace "
+        f"We have received your application to join the Sheria Lab marketplace "
         f"as {application.get_applicant_type_display().lower()}.\n\n"
         f"Our team will check the details you provided and email you at this "
         f"address once your application has been reviewed. You do not need to do "
         f"anything else for now.\n\n"
         f"Reference: {application.id}\n\n"
-        f"— The Sheria Africa team"
+        f"— The Sheria Lab team"
     )
     transaction.on_commit(
         lambda: _send('We received your application', body, application.contact_email)
@@ -178,7 +178,7 @@ def send_application_to_reviewers(application) -> None:
         f"A new marketplace application is waiting for review.\n\n"
         f"{_verification_sheet(application)}\n\n"
         f"Review it here:\n{_frontend_url('/admin/marketplace/applications')}\n\n"
-        f"— Sheria Africa"
+        f"— Sheria Lab"
     )
     subject = (
         f"New {application.get_applicant_type_display().lower()} application — "
@@ -200,7 +200,7 @@ def send_application_approved(application, user, *, account_created=True) -> Non
     """
     opening = (
         f"Hi {application.display_name},\n\n"
-        f"Your application to join the Sheria Africa marketplace has been "
+        f"Your application to join the Sheria Lab marketplace has been "
         f"approved. Your profile is now listed and clients can contact you.\n\n"
     )
 
@@ -212,16 +212,16 @@ def send_application_approved(application, user, *, account_created=True) -> Non
             f"This link can only be used once. Your sign-in email is "
             f"{user.email} — you can change your password any time from the "
             f"dashboard.\n\n"
-            f"— The Sheria Africa team"
+            f"— The Sheria Lab team"
         )
     else:
         body = (
             f"{opening}"
-            f"Sign in with your existing Sheria Africa account "
+            f"Sign in with your existing Sheria Lab account "
             f"({user.email}) — the new dashboard is already there. Your "
             f"password has not changed.\n\n"
             f"{_frontend_url('/login')}\n\n"
-            f"— The Sheria Africa team"
+            f"— The Sheria Lab team"
         )
 
     transaction.on_commit(
@@ -236,13 +236,13 @@ def send_application_rejected(application) -> None:
     )
     body = (
         f"Hi {application.display_name},\n\n"
-        f"We reviewed your application to join the Sheria Africa marketplace and "
+        f"We reviewed your application to join the Sheria Lab marketplace and "
         f"are not able to approve it at this time.\n\n"
         f"{reason}\n\n"
         f"If you believe this is a mistake, reply to this email with the "
         f"correction and we will look again.\n\n"
         f"Reference: {application.id}\n\n"
-        f"— The Sheria Africa team"
+        f"— The Sheria Lab team"
     )
     transaction.on_commit(
         lambda: _send('About your marketplace application', body,
@@ -481,7 +481,7 @@ def send_roster_request_to_reviewers(roster_request) -> None:
         f"its roster.\n\n"
         f"{_roster_request_sheet(roster_request)}\n\n"
         f"Review it here:\n{_frontend_url('/admin/marketplace/roster-requests')}\n\n"
-        f"— Sheria Africa"
+        f"— Sheria Lab"
     )
     subject = (
         f"Advocate to verify — {roster_request.full_name} at "

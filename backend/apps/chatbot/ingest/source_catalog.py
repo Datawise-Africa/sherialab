@@ -1,4 +1,4 @@
-"""Authoritative source catalogue for the Sheria AI legal corpus.
+"""Authoritative source catalogue for the Sheria Lab legal corpus.
 
 The catalogue is the data-source ontology at the ingestion boundary.  A file
 is never classified merely because it is a PDF: it must match a known source

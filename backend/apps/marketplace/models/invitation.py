@@ -1,7 +1,7 @@
 """
 Past-client review invitations (spec §61–§65, Phase 11).
 
-A professional invites someone they acted for before Sheria Africa existed. That
+A professional invites someone they acted for before Sheria Lab existed. That
 person has no account, no request row and no conversation — so none of Phase
 10's eligibility proof applies, and the invitation itself becomes the proof.
 

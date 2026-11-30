@@ -173,6 +173,69 @@ class NotificationKind(models.TextChoices):
     BADGE_ACTIVATED = 'badge_activated', 'Verified badge activated'
     ROSTER_ADVOCATE_APPROVED = 'roster_advocate_approved', 'Advocate added to your firm'
     ROSTER_ADVOCATE_REJECTED = 'roster_advocate_rejected', 'Advocate not added'
+    CONSULTATION_PROPOSED = 'consultation_proposed', 'Consultation proposed'
+    ENGAGEMENT_CONFIRMED = 'engagement_confirmed', 'Engagement confirmed'
+    MATTER_COMPLETED = 'matter_completed', 'Matter completed'
+    VERIFICATION_EXPIRING = 'verification_expiring', 'Verification expiring'
+
+
+class ProfessionalKind(models.TextChoices):
+    """
+    Whether a listed individual is an advocate or another legal professional.
+
+    Only an advocate holds a practising certificate and may offer reserved
+    representation services, so the distinction is stored, not inferred.
+    """
+
+    ADVOCATE = 'advocate', 'Advocate of the High Court of Kenya'
+    LEGAL_PROFESSIONAL = 'legal_professional', 'Legal professional (not an advocate)'
+
+
+class VerificationStatus(models.TextChoices):
+    """
+    Outcome of the most recent professional-standing check.
+
+    Separate from `ProfileStatus`: moderation decides whether a listing is
+    published, verification records whether its credentials were confirmed and
+    for how long that confirmation holds.
+    """
+
+    UNVERIFIED = 'unverified', 'Not verified'
+    PENDING = 'pending', 'Verification pending'
+    VERIFIED = 'verified', 'Verified'
+    EXPIRED = 'expired', 'Verification expired'
+    FAILED = 'failed', 'Verification unsuccessful'
+    SUSPENDED = 'suspended', 'Verification suspended'
+
+
+class VerificationSubject(models.TextChoices):
+    """What a `ProfessionalVerificationCheck` confirmed."""
+
+    ADVOCATE_STATUS = 'advocate_status', 'Advocate practising status'
+    LEGAL_QUALIFICATION = 'legal_qualification', 'Legal qualification and role'
+    FIRM_STATUS = 'firm_status', 'Law firm status'
+
+
+class RequestUrgency(models.TextChoices):
+    """How soon the client needs help with a legal request."""
+
+    ROUTINE = 'routine', 'No immediate deadline'
+    SOON = 'soon', 'Within two weeks'
+    URGENT = 'urgent', 'Within 72 hours'
+    EMERGENCY = 'emergency', 'Immediate risk or deadline'
+
+
+class EngagementStage(models.TextChoices):
+    """Where an accepted request stands on the way to an engagement."""
+
+    REQUESTED = 'requested', 'Request sent'
+    CONFLICT_CHECK = 'conflict_check', 'Conflict check'
+    CONSULTATION_PROPOSED = 'consultation_proposed', 'Consultation proposed'
+    CONSULTATION_SCHEDULED = 'consultation_scheduled', 'Consultation scheduled'
+    CONSULTATION_COMPLETE = 'consultation_complete', 'Consultation completed'
+    ENGAGED = 'engaged', 'Engagement confirmed'
+    NOT_ENGAGED = 'not_engaged', 'No engagement'
+    COMPLETED = 'completed', 'Matter completed'
 
 
 class InvitationStatus(models.TextChoices):
